@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E0A5C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>The Assignment Expert</title>
+  <style>
+    :root {
+      --bg: #F6F5FA;
+      --card: #FFFFFF;
+      --indigo: #1E0A5C;
+      --indigo-light: #EDE9FE;
+      --text: #0A0A0A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --green: #22C55E;
+      --green-dark: #16A34A;
+      --danger: #DC2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 40px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px 16px;
+      gap: 12px;
+    }
+
+    .logo-wrap { display: flex; align-items: center; }
+
+    .currency-pills {
+      display: inline-flex;
+      background: #E9E6F5;
+      padding: 3px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .currency-btn {
+      border: none;
+      background: transparent;
+      color: var(--indigo);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .currency-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(30, 10, 92, 0.2);
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 8px 30px rgba(30, 10, 92, 0.06);
+      border: 1px solid rgba(30, 10, 92, 0.06);
+    }
+
+    .field { margin-bottom: 18px; }
+    .label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 8px;
+    }
+    .label span.opt {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Service Pills */
+    .service-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .service-pill {
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .service-pill.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    /* Upload Box */
+    .upload-box {
+      border: 2px dashed #C4B5FD;
+      background: #FAF9FF;
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      display: block;
+    }
+    .upload-box:hover, .upload-box.dragover {
+      border-color: var(--indigo);
+      background: var(--indigo-light);
+    }
+    .upload-title { font-size: 14px; font-weight: 700; color: var(--indigo); margin-bottom: 4px; }
+    .upload-sub { font-size: 12px; color: var(--muted); }
+    input[type="file"] { display: none; }
+
+    .file-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #F1F5F9;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .file-preview.show { display: flex; }
+    .file-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .file-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .file-info { min-width: 0; }
+    .file-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 11px; color: var(--muted); }
+    .remove-btn {
+      border: none;
+      background: #FEE2E2;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Inputs */
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+    textarea { resize: vertical; min-height: 68px; margin-top: 10px; }
+
+    /* Phone Row */
+    .phone-row {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 8px;
+    }
+
+    /* Words / Pages Toggle */
+    .unit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .segmented {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--indigo);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .equiv-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Quote Box */
+    .quote-box {
+      background: linear-gradient(135deg, #1E0A5C 0%, #2E1580 100%);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 18px 0 10px;
+      text-align: center;
+    }
+    .quote-label { font-size: 12px; opacity: 0.85; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .quote-amount { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .quote-rate { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+    .disclaimer {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .disclaimer strong { color: var(--indigo); }
+
+    /* Buttons */
+    .btn-whatsapp {
+      width: 100%;
+      background: var(--green);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.25);
+      transition: background 0.15s;
+    }
+    .btn-whatsapp:hover { background: var(--green-dark); }
+
+    .attach-reminder {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 7px;
+      display: none;
+    }
+    .attach-reminder.show { display: block; }
+
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn-sec {
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--indigo);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-sec:hover { border-color: var(--indigo); background: #FAF9FF; }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+      line-height: 1.6;
+    }
+    .footer a { color: var(--indigo); text-decoration: none; font-weight: 600; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header with AE Logo & Currency Switcher -->
+    <header class="header">
+      <div class="logo-wrap" aria-label="The Assignment Expert">
+        <svg width="168" height="46" viewBox="0 0 260 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Letter A (Deep Indigo) -->
+          <path d="M58 6L24 52H37L44 41H72L79 52H92L58 6ZM50 32L58 20L66 32H50Z" fill="#1E0A5C"/>
+          <!-- Feather Quill inside A -->
+          <path d="M53 49C55 43 60 39 67 36C63 40 60 44 58 49H53Z" fill="#64748B"/>
+          <!-- Letter E (Stencil Black) -->
+          <rect x="102" y="8" width="14" height="44" fill="#0A0A0A"/>
+          <rect x="120" y="8" width="32" height="10" fill="#0A0A0A"/>
+          <rect x="120" y="25" width="24" height="10" fill="#0A0A0A"/>
+          <rect x="120" y="42" width="32" height="10" fill="#0A0A0A"/>
+          <!-- Wordmark -->
+          <text x="10" y="68" font-family="Arial, Helvetica, sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.4" fill="#0A0A0A">THE ASSIGNMENT <tspan fill="#1E0A5C">EXPERT</tspan></text>
+        </svg>
+      </div>
+      <div class="currency-pills" role="group" aria-label="Select currency">
+        <button type="button" class="currency-btn active" data-curr="INR">INR</button>
+        <button type="button" class="currency-btn" data-curr="USD">USD</button>
+        <button type="button" class="currency-btn" data-curr="GBP">GBP</button>
+      </div>
+    </header>
+
+    <!-- Main Form Card -->
+    <main class="card">
+      <form id="briefForm" onsubmit="return false;">
+        <!-- 1. Service Type -->
+        <div class="field">
+          <div class="label">1. What do you need?</div>
+          <div class="service-grid" id="serviceGroup">
+            <button type="button" class="service-pill" data-service="Essay">Essay</button>
+            <button type="button" class="service-pill" data-service="Dissertation">Dissertation</button>
+            <button type="button" class="service-pill active" data-service="Assignment">Assignment</button>
+            <button type="button" class="service-pill" data-service="PPT">PPT</button>
+            <button type="button" class="service-pill" data-service="Exam Help">Exam Help</button>
+          </div>
+        </div>
+
+        <!-- 2. Assignment Brief Upload -->
+        <div class="field">
+          <div class="label">2. Assignment Brief <span class="opt">PDF, Word, or Picture</span></div>
+          <label class="upload-box" id="dropZone" for="briefFile">
+            <div class="upload-title">Tap to upload brief or drag &amp; drop</div>
+            <div class="upload-sub">Accepts .pdf, .doc, .docx, JPG, PNG</div>
+          </label>
+          <input type="file" id="briefFile" accept=".pdf,.doc,.docx,image/*" />
+
+          <div class="file-preview" id="filePreview">
+            <div class="file-meta">
+              <div class="file-thumb" id="fileThumb">FILE</div>
+              <div class="file-info">
+                <div class="file-name" id="fileName">brief.pdf</div>
+                <div class="file-size" id="fileSize">0 KB</div>
+              </div>
+            </div>
+            <button type="button" class="remove-btn" id="removeFile">Remove</button>
+          </div>
+
+          <textarea id="briefNotes" placeholder="Optional: add quick instructions or notes..."></textarea>
+        </div>
+
+        <!-- 3. Subject -->
+        <div class="field">
+          <div class="label">3. Subject</div>
+          <input type="text" id="subject" placeholder="e.g., Finance, Management, Law, Nursing, Engineering" required />
+        </div>
+
+        <!-- 4. Deadline -->
+        <div class="field">
+          <div class="label">4. Deadline</div>
+          <input type="datetime-local" id="deadline" required />
+        </div>
+
+        <!-- 5. Phone Number -->
+        <div class="field">
+          <div class="label">5. Your Phone Number <span class="opt">Country code – 10 digits</span></div>
+          <div class="phone-row">
+            <select id="countryCode" aria-label="Country Code">
+              <option value="+91" selected>IN +91</option>
+              <option value="+44">UK +44</option>
+              <option value="+1">US/CA +1</option>
+              <option value="+61">AU +61</option>
+              <option value="+971">UAE +971</option>
+              <option value="+65">SG +65</option>
+              <option value="+64">NZ +64</option>
+              <option value="+353">IE +353</option>
+              <option value="+49">DE +49</option>
+              <option value="+33">FR +33</option>
+            </select>
+            <input type="tel" id="phoneNumber" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" required />
+          </div>
+        </div>
+
+        <!-- 6. Word Count / Page Count (Optional) -->
+        <div class="field">
+          <div class="label">6. Word Count or Page Count <span class="opt">Optional</span></div>
+          <div class="unit-row">
+            <div class="segmented" role="group" aria-label="Choose unit">
+              <button type="button" class="seg-btn active" data-unit="words">Words</button>
+              <button type="button" class="seg-btn" data-unit="pages">Pages</button>
+            </div>
+            <input type="number" id="lengthInput" min="1" placeholder="e.g., 2000" />
+          </div>
+          <div class="equiv-note" id="equivNote">Rate: ₹2 per word (~250 words per page)</div>
+        </div>
+
+        <!-- Live Quote Display -->
+        <div class="quote-box">
+          <div class="quote-label">Estimated Price</div>
+          <div class="quote-amount" id="quoteAmount">Custom quote on brief review</div>
+          <div class="quote-rate" id="quoteRate">Enter word or page count for an instant estimate</div>
+        </div>
+
+        <!-- Disclaimer Note -->
+        <div class="disclaimer">
+          Price depends on many factors like subject, deadlines, methodology, software to be used, etc.<br />
+          <strong>For more queries, ping us on WhatsApp.</strong>
+        </div>
+
+        <!-- Actions -->
+        <button type="button" class="btn-whatsapp" id="whatsappBtn">
+          Send Brief on WhatsApp
+        </button>
+        <div class="attach-reminder" id="attachReminder">
+          Note: Please attach your selected file inside WhatsApp after it opens.
+        </div>
+
+        <div class="secondary-actions">
+          <a href="#" class="btn-sec" id="emailBtn">Email Brief</a>
+          <button type="button" class="btn-sec" id="copyBtn">Copy Details</button>
+        </div>
+      </form>
+    </main>
+
+    <footer class="footer">
+      <a href="https://www.TheAssignmentExpert.com" target="_blank" rel="noopener">www.TheAssignmentExpert.com</a><br />
+      WhatsApp: +91-7728929911 &bull; AssignmentEx@gmail.com
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    // Runtime PWA Manifest for Play Store / App Store wrapping
+    const manifest = {
+      name: "The Assignment Expert",
+      short_name: "AE Expert",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#F6F5FA",
+      theme_color: "#1E0A5C"
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    // State
+    let selectedService = "Assignment";
+    let selectedUnit = "words";
+    let selectedCurrency = "INR";
+    let uploadedFile = null;
+
+    const RATE_PER_WORD_INR = 2;
+    const WORDS_PER_PAGE = 250;
+    const FX = { INR: 1, USD: 84, GBP: 106 };
+    const SYMBOLS = { INR: "₹", USD: "$", GBP: "£" };
+
+    // Default deadline: +3 days
+    const deadlineInput = document.getElementById("deadline");
+    const defaultDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    defaultDate.setMinutes(defaultDate.getMinutes() - defaultDate.getTimezoneOffset());
+    deadlineInput.value = defaultDate.toISOString().slice(0, 16);
+
+    // Elements
+    const currencyBtns = document.querySelectorAll(".currency-btn");
+    const serviceBtns = document.querySelectorAll(".service-pill");
+    const segBtns = document.querySelectorAll(".seg-btn");
+    const lengthInput = document.getElementById("lengthInput");
+    const equivNote = document.getElementById("equivNote");
+    const quoteAmount = document.getElementById("quoteAmount");
+    const quoteRate = document.getElementById("quoteRate");
+    const phoneInput = document.getElementById("phoneNumber");
+    const briefFileInput = document.getElementById("briefFile");
+    const dropZone = document.getElementById("dropZone");
+    const filePreview = document.getElementById("filePreview");
+    const fileThumb = document.getElementById("fileThumb");
+    const fileName = document.getElementById("fileName");
+    const fileSize = document.getElementById("fileSize");
+    const removeFileBtn = document.getElementById("removeFile");
+    const attachReminder = document.getElementById("attachReminder");
+    const toast = document.getElementById("toast");
+
+    // Digits only for 10-digit phone number
+    phoneInput.addEventListener("input", () => {
+      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+    });
+
+    // Currency switcher
+    currencyBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        currencyBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCurrency = btn.dataset.curr;
+        updateQuote();
+      });
+    });
+
+    // Service selector
+    serviceBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        serviceBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedService = btn.dataset.service;
+      });
+    });
+
+    // Words / Pages toggle
+    segBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        segBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedUnit = btn.dataset.unit;
+        lengthInput.placeholder = selectedUnit === "words" ? "e.g., 2000" : "e.g., 8";
+        updateQuote();
+      });
+    });
+
+    lengthInput.addEventListener("input", updateQuote);
+
+    function formatAmount(inrAmount) {
+      const sym = SYMBOLS[selectedCurrency];
+      const converted = inrAmount / FX[selectedCurrency];
+      if (selectedCurrency === "INR") return sym + Math.round(converted).toLocaleString("en-IN");
+      return sym + converted.toFixed(2);
+    }
+
+    function getWordCount() {
+      const val = parseInt(lengthInput.value, 10);
+      if (!val || val <= 0) return 0;
+      return selectedUnit === "words" ? val : val * WORDS_PER_PAGE;
+    }
+
+    function updateQuote() {
+      const words = getWordCount();
+      if (!words) {
+        quoteAmount.textContent = "Custom quote on brief review";
+        quoteRate.textContent = "Rate: ₹2 per word (~250 words per page)";
+        equivNote.textContent = "Rate: ₹2 per word (~250 words per page)";
+        return;
+      }
+      const pages = (words / WORDS_PER_PAGE).toFixed(words % WORDS_PER_PAGE === 0 ? 0 : 1);
+      const inrTotal = words * RATE_PER_WORD_INR;
+      quoteAmount.textContent = formatAmount(inrTotal);
+      quoteRate.textContent = `${words.toLocaleString()} words (~${pages} pages) • ₹2/word base rate`;
+      equivNote.textContent = selectedUnit === "words"
+        ? `≈ ${pages} page(s) at 250 words/page`
+        : `≈ ${words.toLocaleString()} word(s) at 250 words/page`;
+    }
+
+    // File Upload Handling
+    function handleFile(file) {
+      if (!file) return;
+      uploadedFile = file;
+      fileName.textContent = file.name;
+      fileSize.textContent = file.size > 1048576
+        ? (file.size / 1048576).toFixed(2) + " MB"
+        : Math.max(1, Math.round(file.size / 1024)) + " KB";
+
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          fileThumb.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" alt="preview"/>`;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const ext = file.name.split(".").pop().toUpperCase().slice(0, 4);
+        fileThumb.textContent = ext || "FILE";
+      }
+      filePreview.classList.add("show");
+      attachReminder.classList.add("show");
+    }
+
+    briefFileInput.addEventListener("change", e => handleFile(e.target.files[0]));
+    dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleFile(e.dataTransfer.files[0]);
+    });
+    removeFileBtn.addEventListener("click", () => {
+      uploadedFile = null;
+      briefFileInput.value = "";
+      filePreview.classList.remove("show");
+      attachReminder.classList.remove("show");
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function buildSummary() {
+      const subject = document.getElementById("subject").value.trim() || "Not specified";
+      const rawDeadline = deadlineInput.value;
+      const deadline = rawDeadline ? new Date(rawDeadline).toLocaleString() : "Not specified";
+      const code = document.getElementById("countryCode").value;
+      const phone = phoneInput.value.trim();
+      const fullPhone = phone ? `${code} - ${phone}` : "Not provided";
+      const words = getWordCount();
+      const notes = document.getElementById("briefNotes").value.trim();
+      const estimate = words ? `${formatAmount(words * RATE_PER_WORD_INR)} (${selectedCurrency})` : "Custom quote on brief review";
+
+      const lines = [
+        `*New Inquiry — The Assignment Expert*`,
+        `• Service: ${selectedService}`,
+        `• Subject: ${subject}`,
+        `• Deadline: ${deadline}`,
+        `• Phone: ${fullPhone}`,
+        words ? `• Length: ${words.toLocaleString()} words (~${(words / WORDS_PER_PAGE).toFixed(1).replace(/\.0$/, "")} pages)` : `• Length: Not specified`,
+        `• Estimated Price: ${estimate}`,
+        uploadedFile ? `• Brief File: ${uploadedFile.name} (attaching in chat)` : `• Brief File: None uploaded`,
+      ];
+      if (notes) lines.push(`• Notes: ${notes}`);
+      lines.push("", "_Note: Price depends on subject, deadline, methodology, software, etc._");
+      return lines.join("\n");
+    }
+
+    function validateRequired() {
+      if (!document.getElementById("subject").value.trim()) {
+        showToast("Please enter your subject");
+        document.getElementById("subject").focus();
+        return false;
+      }
+      if (!deadlineInput.value) {
+        showToast("Please choose a deadline");
+        deadlineInput.focus();
+        return false;
+      }
+      if (phoneInput.value.trim().length !== 10) {
+        showToast("Please enter a valid 10-digit phone number");
+        phoneInput.focus();
+        return false;
+      }
+      return true;
+    }
+
+    // WhatsApp Share
+    document.getElementById("whatsappBtn").addEventListener("click", () => {
+      if (!validateRequired()) return;
+      const text = buildSummary();
+      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      const url = `https://wa.me/7728929911?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      showToast(uploadedFile ? "Opening WhatsApp — remember to attach your file!" : "Opening WhatsApp with your brief!");
+    });
+
+    // Email Brief
+    document.getElementById("emailBtn").addEventListener("click", e => {
+      e.preventDefault();
+      if (!validateRequired()) return;
+      const subject = document.getElementById("subject").value.trim();
+      const body = buildSummary().replace(/\*/g, "");
+      window.location.href = `mailto:AssignmentEx@gmail.com?subject=${encodeURIComponent(`New ${selectedService} Inquiry - ${subject}`)}&body=${encodeURIComponent(body)}`;
+    });
+
+    // Copy Details
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const text = buildSummary();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast("Details copied to clipboard!"));
+      } else {
+        showToast("Select and copy not supported on this browser");
+      }
+    });
+  </script>
+</body>
+</html>
